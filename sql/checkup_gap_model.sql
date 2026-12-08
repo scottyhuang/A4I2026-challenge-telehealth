@@ -14,5 +14,5 @@ OPTIONS (
   enable_global_explain = TRUE,
   input_label_cols = ['checkup_gap_pct_pts']
 ) AS
-SELECT * EXCEPT (census_tract_geoid, state_code)
+SELECT * EXCEPT (census_tract_geoid, state_code, is_rural)
 FROM `qwiklabs-gcp-00-bf8ffd42eeb5.ms_a4i_telehealth.v_tract_training_features`;

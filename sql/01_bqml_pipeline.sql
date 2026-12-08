@@ -36,7 +36,8 @@ SELECT
   ROUND(SAFE_DIVIDE(a.hh_no_vehicle_count, a.total_households), 4) AS no_vehicle_share,
   a.poverty_rate,
   u.uninsured_adults_pct,
-  d.nearest_safety_net_km
+  d.nearest_safety_net_km,
+  IF(b.rural_urban_context = 'Rural', 1.0, 0.0) AS is_rural
 FROM `ms_a4i_telehealth.cdc_tract_health_utilization` AS u
 INNER JOIN `ms_a4i_telehealth.acs_income_and_device_ownership` AS a USING (census_tract_geoid)
 INNER JOIN `ms_a4i_telehealth.fcc_broadband_coverage_by_tract` AS b USING (census_tract_geoid)
@@ -89,7 +90,7 @@ OPTIONS(
   data_split_method = 'AUTO_SPLIT',
   enable_global_explain = TRUE
 ) AS
-SELECT * EXCEPT (census_tract_geoid, state_code)
+SELECT * EXCEPT (census_tract_geoid, state_code, is_rural)
 FROM `ms_a4i_telehealth.v_tract_training_features`;
 
 
@@ -101,7 +102,7 @@ OPTIONS(
   data_split_method = 'NO_SPLIT',
   enable_global_explain = TRUE
 ) AS
-SELECT * EXCEPT (census_tract_geoid, state_code)
+SELECT * EXCEPT (census_tract_geoid, state_code, is_rural)
 FROM `ms_a4i_telehealth.v_tract_training_features`;
 
 

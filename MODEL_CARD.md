@@ -1,6 +1,11 @@
-# Model Card: Rural Checkup Gap Model (`checkup_gap_model`)
+# Model Card: Rural Checkup Gap Model (`checkup_gap_model` & `cand_core_rural`)
 
-*Deployed to `qwiklabs-gcp-00-bf8ffd42eeb5.ms_a4i_telehealth` on Dec 8, 2026 at ~2:15pm.*
+*Deployed to `qwiklabs-gcp-00-bf8ffd42eeb5.ms_a4i_telehealth` on Dec 8, 2026.*
+
+> **Production Serving vs. Rural Stability Note:**
+> - **Live Production Serving (`checkup_gap_model` in BigQuery / `/api/bootstrap`):** 9-feature leakage-free `LINEAR_REG` across all 65 MS tracts (`R² = 0.294`, `MAE = 1.119`, `MSE = 2.178`) used to power multi-barrier `ML.EXPLAIN_PREDICT` attributions on the interactive dashboard and board memos.
+> - **Rural Stability Validation (`cand_core_rural`, documented below):** 2-feature rural-only `LINEAR_REG` (`n = 47` rural Delta tracts, `R² = 0.136`, `MAE = 1.033`) used to prove directional stability via leave-one-county-out cross-validation across all 5 Delta counties (`Leflore, Coahoma, Bolivar, Washington, Sunflower`).
+> - **Deprecated Challenger (`checkup_gap_boosted_tree`):** In-sample `NO_SPLIT` `R² = 0.902` on 65 rows with `diabetes_pct`; explicitly excluded from production allocation to avoid chronic-outcome confounding and small-sample overfitting.
 
 ## Objective and Target
 **Target:** `checkup_gap_pct_pts` (The difference between the CDC-reported actual routine checkup percentage for the tract and the state mean).
