@@ -3,264 +3,459 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mississippi Delta Telehealth Planner</title>
+  <title>Mississippi Rural Health Grant Committee · Advisory Portal</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="/static/styles.css" />
+  <style>
+    /* Committee First View Styles */
+    .portal-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 20px 28px;
+      border-bottom: 2px solid #334155;
+    }
+    .portal-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .portal-title h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .portal-title p {
+      margin: 4px 0 0 0;
+      font-size: 13.5px;
+      color: #94a3b8;
+    }
+    .committee-badge {
+      background: rgba(37, 99, 235, 0.2);
+      border: 1px solid #3b82f6;
+      color: #93c5fd;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* Top Budget & Tier Overview Section */
+    .top-budget-section {
+      padding: 18px 28px 0;
+    }
+    .top-budget-section .calc-visual-card {
+      margin: 0 0 14px 0;
+    }
+    .top-budget-section .decision-cards-grid {
+      margin-bottom: 0;
+    }
+
+    /* First Page Two-Column Showcase */
+    .first-page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(380px, 1fr);
+      gap: 20px;
+      padding: 18px 28px;
+    }
+    @media (max-width: 960px) {
+      .first-page-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.05);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero-card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .map-container-box {
+      height: 480px;
+      position: relative;
+    }
+
+    /* Chat Hub */
+    .chat-hub {
+      display: flex;
+      flex-direction: column;
+      height: 480px;
+    }
+    .chat-quick-chips {
+      padding: 12px 16px;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .quick-chip-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+    }
+    .chips-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip-btn {
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #1e40af;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+    .chip-btn:hover {
+      background: #eff6ff;
+      border-color: #3b82f6;
+    }
+
+    .chat-scroll-area {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #ffffff;
+    }
+
+    /* Toggle to Deep Dive */
+    .deep-dive-bar {
+      margin: 4px 28px 24px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+    .deep-dive-toggle-btn {
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: none;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .deep-dive-toggle-btn:hover {
+      background: #1e293b;
+    }
+
+    /* Detailed section hidden by default until toggled */
+    #detailed-investigation-section {
+      display: none;
+      padding: 0 28px 40px;
+    }
+  </style>
 </head>
 <body>
-  <!-- Top Header -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark">MS</div>
-      <div>
-        <h1>Mississippi Delta Telehealth Planner</h1>
-        <div class="brand-sub">
-          Leflore · Coahoma · Bolivar · Washington · Sunflower (+ Hinds)
-        </div>
+
+  <!-- Committee Hero Bar -->
+  <header class="portal-hero">
+    <div class="portal-hero-top">
+      <div class="portal-title">
+        <h1>Mississippi Delta Rural Health &amp; Telehealth Grant Committee</h1>
+        <p>Official Decision Support &amp; $1.8M Allocation Advisor &middot; State Health Planning Council</p>
       </div>
-    </div>
-    <div class="top-badges">
-      <span class="pill live" id="live-status-pill">● Live</span>
-      <span class="pill">18 Facility Closures · 65 Tracts</span>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span class="committee-badge">🏛️ Grant Committee Portal</span>
+        <span class="pill live" id="live-status-pill">● BigQuery ML Active</span>
+      </div>
     </div>
   </header>
 
-  <!-- KPI Strip -->
-  <section class="kpi-strip">
-    <div class="kpi-card">
-      <div class="kpi-label">Allocated Budget</div>
-      <div class="kpi-value" id="kpi-allocated">$1,800,000</div>
-      <div class="kpi-sub" id="kpi-tracts-sub">Loading funded tracts...</div>
+  <!-- ========================================================
+       TOP BUDGET BREAKDOWN & 4-TIER INTERVENTION GUIDE
+       ======================================================== -->
+  <section class="top-budget-section">
+    <!-- Visual Calculation Progress Bar -->
+    <div class="calc-visual-card">
+      <div class="calc-title-row">
+        <div>
+          <strong style="font-size: 14px; color: var(--ink);" id="calc-budget-title">📊 Live Budget Allocation Breakdown ($1.8M Total)</strong>
+          <div style="font-size: 11.5px; color: var(--ink-muted);">Real-time allocation across the 4 verified community intervention tiers</div>
+        </div>
+        <div id="calc-summary-stat" style="font-size: 12px; font-weight: 700; color: #2563eb;">Calculating...</div>
+      </div>
+      <div class="calc-bar" id="calc-bar">
+        <div class="calc-seg" id="seg-van" style="background: var(--van); width: 25%;">Vans</div>
+        <div class="calc-seg" id="seg-wire" style="background: var(--wire); width: 25%;">Broadband</div>
+        <div class="calc-seg" id="seg-kiosk" style="background: var(--kiosk); width: 25%;">Kiosks</div>
+        <div class="calc-seg" id="seg-tablet" style="background: var(--tablet); width: 25%;">Tablets</div>
+      </div>
+      <div class="calc-legend-row" id="calc-legend">
+        <div class="calc-legend-item"><span class="calc-dot" style="background: var(--van);"></span> <strong>Mobile Clinic Vans:</strong> <span id="leg-van">$0 (0%)</span></div>
+        <div class="calc-legend-item"><span class="calc-dot" style="background: var(--wire);"></span> <strong>Wireline Broadband:</strong> <span id="leg-wire">$0 (0%)</span></div>
+        <div class="calc-legend-item"><span class="calc-dot" style="background: var(--kiosk);"></span> <strong>Telehealth Kiosks:</strong> <span id="leg-kiosk">$0 (0%)</span></div>
+        <div class="calc-legend-item"><span class="calc-dot" style="background: var(--tablet);"></span> <strong>Cellular Tablets:</strong> <span id="leg-tablet">$0 (0%)</span></div>
+      </div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Dead-Zone Waste Avoided</div>
-      <div class="kpi-value" id="kpi-waste" style="color: var(--danger);">--</div>
-      <div class="kpi-sub" id="kpi-waste-sub">0 tablets sent to offline areas</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">25 km Closure Zone</div>
-      <div class="kpi-value" id="kpi-closure-zone">--</div>
-      <div class="kpi-sub">Tracts near closed hospitals &amp; clinics</div>
+
+    <!-- 4-Tier Committee Decision Cards -->
+    <div class="decision-cards-grid">
+      <div class="decision-card mobile_clinic_van">
+        <div class="decision-header">
+          <span class="decision-name" style="color: var(--van);">🚐 Mobile Clinic Health Van</span>
+          <span class="decision-cost">$95,000 / tract</span>
+        </div>
+        <div class="decision-why"><strong>When to pick:</strong> High vehicle poverty (≥15%), no clinic within 10 km, or near closed hospitals.</div>
+        <div class="decision-stat">Double-jeopardy offline zones: Tablets fail here without wheeled physical care</div>
+      </div>
+
+      <div class="decision-card wireline_broadband_subsidy">
+        <div class="decision-header">
+          <span class="decision-name" style="color: var(--wire);">📶 Wireline Broadband Subsidy</span>
+          <span class="decision-cost">$85,000 / tract</span>
+        </div>
+        <div class="decision-why"><strong>When to pick:</strong> Severe infrastructure gap (≥20% unserved broadband locations).</div>
+        <div class="decision-stat">Hardware/screens cannot connect until physical fiber or cable is deployed</div>
+      </div>
+
+      <div class="decision-card telehealth_kiosk">
+        <div class="decision-header">
+          <span class="decision-name" style="color: var(--kiosk);">🏥 Telehealth Kiosk Booth</span>
+          <span class="decision-cost">$55,000 / booth</span>
+        </div>
+        <div class="decision-why"><strong>When to pick:</strong> Community anchor (FQHC clinic or public library) within 5–10 km.</div>
+        <div class="decision-stat">High-speed, HIPAA-compliant private video rooms hosted by trusted anchors</div>
+      </div>
+
+      <div class="decision-card cellular_tablet_kit">
+        <div class="decision-header">
+          <span class="decision-name" style="color: var(--tablet);">📱 Cellular Tablet Kit</span>
+          <span class="decision-cost">$35,000 / bundle</span>
+        </div>
+        <div class="decision-why"><strong>When to pick:</strong> High device poverty (≥15%) AND verified LTE cellular signal present.</div>
+        <div class="decision-stat">Safe tablet delivery: Pre-configured 5G screens loaned directly to homes</div>
+      </div>
     </div>
   </section>
 
-  <!-- Main Workspace -->
-  <main class="workspace">
-    <div class="main-panel">
-      <!-- Scenario Controls -->
-      <div class="controls-bar">
-        <div class="ctrl-group">
-          <label>Budget: <strong id="budget-val">$1,800,000</strong></label>
-          <div class="ctrl-inline">
-            <input type="range" id="ctrl-budget" min="250000" max="3500000" step="50000" value="1800000" style="width: 150px;" />
+  <!-- ========================================================
+       FIRST PAGE: MAP (POPULATION & ACCESS) + CHATBOT
+       ======================================================== -->
+  <main class="first-page-grid">
+
+    <!-- LEFT: Mississippi Delta Population & Spatial Access Map -->
+    <section class="hero-card">
+      <div class="hero-card-header">
+        <div>
+          <strong style="font-size: 14px;">🗺️ Mississippi Delta Population &amp; Healthcare Access Map</strong>
+          <div style="font-size: 11.5px; color: var(--ink-muted);">Showing 47 rural tracts, population density, 18 closed clinics, &amp; safety-net clinics</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label style="font-size:11.5px; display:flex; align-items:center; gap:4px; cursor:pointer;">
+            <input type="checkbox" id="toggle-25km-rings" checked /> 25km Closure Rings
+          </label>
+        </div>
+      </div>
+      <div class="map-container-box" id="delta-map"></div>
+      <div class="map-legend" style="padding: 10px 14px; background: #fafafa; border-top: 1px solid var(--border); font-size: 11.5px;">
+        <span class="legend-item"><span class="swatch" style="background:#dc2626; border-radius:50%;"></span> 18 Closed Hospitals / Clinics</span>
+        <span class="legend-item"><span class="swatch" style="background:#059669; border-radius:50%;"></span> Active FQHC Safety-Net Clinics</span>
+        <span class="legend-item"><span class="swatch" style="background:#d97706;"></span> Mobile Van Tract</span>
+        <span class="legend-item"><span class="swatch" style="background:#2563eb;"></span> Wireline Fiber Tract</span>
+        <span class="legend-item"><span class="swatch" style="background:#0d9488;"></span> Kiosk Booth Tract</span>
+        <span class="legend-item"><span class="swatch" style="background:#7c3aed;"></span> Cellular Tablet Tract</span>
+      </div>
+    </section>
+
+    <!-- RIGHT: Conversational Grant Committee Assistant -->
+    <section class="hero-card">
+      <div class="hero-card-header">
+        <div>
+          <strong style="font-size: 14px; color: #2563eb;">💬 Grant Committee Planning Advisor</strong>
+          <div style="font-size: 11.5px; color: var(--ink-muted);">Ask any question &middot; Get a simplified budget breakdown and explanation</div>
+        </div>
+        <span style="font-size: 11px; background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 999px; font-weight:700;">Online</span>
+      </div>
+
+      <div class="chat-hub">
+        <!-- Quick Starter Prompts for Trustees -->
+        <div class="chat-quick-chips">
+          <div class="quick-chip-label">Committee Starter Questions (Click to Ask):</div>
+          <div class="chips-group">
+            <button class="chip-btn" data-q="Explain how our $1.8M budget should be spent in simple terms for a new committee member.">💡 Simple $1.8M Budget Breakdown</button>
+            <button class="chip-btn" data-q="Why can't we just spend the whole $1.8M on cellular tablets? Give a simple reason.">❓ Why not 100% Tablets?</button>
+            <button class="chip-btn" data-q="Which towns near closed hospitals need emergency help first?">🏥 Closed Hospital Priorities</button>
+            <button class="chip-btn" data-q="Explain why Sunflower County needs a mobile van while Coahoma gets tablets.">⚖️ Mobile Van vs Tablets (Simple)</button>
           </div>
         </div>
 
-        <div class="ctrl-group">
-          <label>Area</label>
-          <select id="ctrl-scope">
-            <option value="all_rural">Rural Delta (47 Tracts)</option>
-            <option value="closure_25km">Within 25 km of Closures</option>
-            <option value="Leflore">Leflore County</option>
-            <option value="Coahoma">Coahoma County</option>
-            <option value="Bolivar">Bolivar County</option>
-            <option value="Washington">Washington County</option>
-            <option value="Sunflower">Sunflower County</option>
-            <option value="include_urban">All 65 Tracts (+ Hinds)</option>
-          </select>
+        <!-- Scrollable Chat Messages -->
+        <div class="chat-scroll-area" id="chat-messages">
+          <div class="msg agent">
+            <strong>👋 Welcome, Committee Members!</strong><br/><br/>
+            You have a <strong>$1,800,000 grant budget</strong> to help communities across the Mississippi Delta who lost their local hospitals and doctors.<br/><br/>
+            Ask me any question in plain English, or click one of the starter questions above to see how each dollar is matched to local connectivity, clinic distance, and checkup gaps!
+          </div>
         </div>
 
-        <div class="ctrl-group">
-          <label>Tablet Cap</label>
-          <select id="ctrl-tablet-cap">
-            <option value="-1">No Cap</option>
-            <option value="15">Max 15 Tracts</option>
-            <option value="10">Max 10 Tracts</option>
-            <option value="5">Max 5 Tracts</option>
-            <option value="0">0 Tablets</option>
-          </select>
-        </div>
+        <!-- Chat Input Form -->
+        <form class="chat-input-row" id="chat-form" style="border-top:1px solid var(--border); padding: 10px 14px;">
+          <input type="text" id="chat-input" placeholder="Type a question for the committee advisor..." autocomplete="off" />
+          <button type="submit" class="btn btn-primary" id="chat-send">Ask</button>
+        </form>
+      </div>
+    </section>
 
-        <div class="ctrl-group">
-          <label>Min Kiosks</label>
-          <select id="ctrl-min-kiosk">
-            <option value="0">0 Minimum</option>
-            <option value="3">At least 3</option>
-            <option value="5">At least 5</option>
-          </select>
-        </div>
+  </main>
 
-        <div class="preset-btns">
-          <button class="btn btn-primary" data-preset="default">$1.8M Default</button>
-          <button class="btn" data-preset="cap15">15 Tablets + 3 Kiosks</button>
-          <button class="btn" data-preset="closure500k">$500k Closure Focus</button>
+  <!-- Deep Dive Toggle Bar -->
+  <div class="deep-dive-bar">
+    <div>
+      <strong style="font-size: 14px;">Looking for deeper technical data, calculations, and tract tables?</strong>
+      <div style="font-size: 12px; color: var(--ink-muted);">Explore the live budget sliders, tract barrier inspector, and county-by-county filing tables.</div>
+    </div>
+    <button class="deep-dive-toggle-btn" id="btn-toggle-deep-dive">
+      <span>📊 View Detailed Budget &amp; Tract Data</span>
+      <span>▼</span>
+    </button>
+  </div>
+
+  <!-- ========================================================
+       SECOND PAGE / DETAILED VIEW (TOGGLED)
+       ======================================================== -->
+  <div id="detailed-investigation-section">
+
+    <!-- Live Budget Controls Bar -->
+    <div class="controls-bar" style="margin-bottom: 14px;">
+      <div class="ctrl-group">
+        <label>Grant Budget Ceiling: <strong id="budget-val">$1,800,000</strong></label>
+        <div class="ctrl-inline">
+          <input type="range" id="ctrl-budget" min="250000" max="3500000" step="50000" value="1800000" style="width: 155px;" />
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
-      <nav class="tabs-nav">
-        <button class="tab-btn active" data-tab="tab-map">Map &amp; Allocation Plan</button>
-        <button class="tab-btn" data-tab="tab-summary">Summary &amp; Grant Memo</button>
-      </nav>
+      <div class="ctrl-group">
+        <label>Geographic Scope</label>
+        <select id="ctrl-scope">
+          <option value="all_rural">All 47 Rural Delta Tracts</option>
+          <option value="closure_25km">25 km Closure Impact Zone Only</option>
+          <option value="Leflore">Leflore County (Greenwood Closure)</option>
+          <option value="Coahoma">Coahoma County (Quitman Catchment)</option>
+          <option value="Bolivar">Bolivar County</option>
+          <option value="Washington">Washington County</option>
+          <option value="Sunflower">Sunflower County</option>
+          <option value="include_urban">All 65 MS Tracts (+ Hinds Urban)</option>
+        </select>
+      </div>
 
-      <!-- TAB 1: Map + Tract Details + Ranked Allocation Table -->
-      <section class="tab-pane active" id="tab-map">
-        <div class="map-inspector-grid">
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">Service Area Map</h2>
-              <label style="font-size: 11.5px; display:flex; align-items:center; gap:5px; cursor:pointer;">
-                <input type="checkbox" id="toggle-25km-rings" checked /> 25 km Closure Buffers
-              </label>
-            </div>
-            <div id="delta-map"></div>
-            <div class="map-legend">
-              <span class="legend-item"><span class="swatch" style="background:#d97706;"></span> Mobile Van ($450K/yr, shared)</span>
-              <span class="legend-item"><span class="swatch" style="background:#2563eb;"></span> Wireline ($5,450/location)</span>
-              <span class="legend-item"><span class="swatch" style="background:#0d9488;"></span> Kiosk ($12K)</span>
-              <span class="legend-item"><span class="swatch" style="background:#7c3aed;"></span> Tablet Kit ($1,020/household)</span>
-              <span class="legend-item"><span class="swatch" style="background:#475569;"></span> CHW Navigation ($5K)</span>
-              <span class="legend-item"><span class="swatch" style="background:#cbd5e1;"></span> Unfunded / Comparator</span>
-              <span class="legend-item"><span class="swatch" style="background:#dc2626; border-radius:50%;"></span> Closed Hospital/Clinic (18)</span>
-              <span class="legend-item"><span class="swatch" style="background:#059669; border-radius:50%;"></span> Active Safety-Net FQHC/CAH</span>
-            </div>
-          </div>
+      <div class="ctrl-group">
+        <label>Tablet Tract Cap</label>
+        <select id="ctrl-tablet-cap">
+          <option value="-1">No Cap (Guardrail Only)</option>
+          <option value="15">Cap at 15 Tracts</option>
+          <option value="10">Cap at 10 Tracts</option>
+          <option value="5">Cap at 5 Tracts</option>
+          <option value="0">0 Tablets (Infra/Vans Only)</option>
+        </select>
+      </div>
 
-          <!-- Tract Details -->
-          <div class="card" id="tract-inspector">
-            <div class="card-header">
-              <h2 class="card-title">Tract Details</h2>
-              <span class="iv-badge iv-unfunded" id="insp-badge">Select a Tract</span>
-            </div>
-            <div id="insp-body">
-              <p style="color: var(--ink-muted);">Click any census tract on the map or table to view its checkup gap, top barriers, nearby clinics, and recommended intervention.</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Ranked Allocation Table -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title" id="alloc-table-title">Allocation Plan</h2>
-            <span style="font-size: 11.5px; color: var(--ink-muted);">Click a row to view tract details</span>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Rank</th>
-                  <th>Tract</th>
-                  <th>County</th>
-                  <th>Checkup Gap</th>
-                  <th>Primary Barrier</th>
-                  <th>Unserved BSL</th>
-                  <th>No Device</th>
-                  <th>Nearest Clinic / Closure</th>
-                  <th>Intervention</th>
-                  <th>Cost</th>
-                </tr>
-              </thead>
-              <tbody id="alloc-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 2: Summary, County Breakdown, Equity Summary & Grant Memo -->
-      <section class="tab-pane" id="tab-summary">
-        <div class="compare-grid">
-          <div class="card cf-bad" id="cf-bad-card"></div>
-          <div class="card cf-good" id="cf-good-card"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">County Breakdown</h2>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>County</th>
-                  <th>Funded Tracts</th>
-                  <th>Mobile Van ($450K/yr, shared)</th>
-                  <th>Wireline ($5,450/location)</th>
-                  <th>Kiosk ($12K)</th>
-                  <th>Tablet Kit ($1,020/household)</th>
-                  <th>Total Grant Spend</th>
-                </tr>
-              </thead>
-              <tbody id="county-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">Communities Reached</h2>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Group</th>
-                  <th>Tracts</th>
-                  <th>Residents</th>
-                  <th>Poverty</th>
-                  <th>No Vehicle</th>
-                  <th>Unserved Broadband</th>
-                  <th>No Home Internet</th>
-                </tr>
-              </thead>
-              <tbody id="equity-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">Grant Board Memo</h2>
-            <div style="display:flex; gap:6px;">
-              <button class="btn" id="btn-copy-memo">Copy</button>
-              <button class="btn btn-primary" id="btn-print-memo">Print / PDF</button>
-            </div>
-          </div>
-          <div class="memo-box" id="memo-rendered"></div>
-        </div>
-      </section>
+      <div class="preset-btns">
+        <button class="btn btn-primary" data-preset="default">$1.8M Board Default</button>
+        <button class="btn" data-preset="cap15">Cap 15 Tablets + 3 Kiosks</button>
+        <button class="btn" data-preset="closure500k">$500k 25km Closure Triage</button>
+      </div>
     </div>
 
-    <!-- Right Docked Planning Assistant -->
-    <aside class="chat-panel">
-      <div class="chat-header">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="font-size: 13.5px;">Planning Assistant</strong>
-          <span style="font-size: 10.5px; color: var(--ok); font-weight:700;">Gemini + BigQuery</span>
-        </div>
-        <div style="font-size: 11.3px; color: var(--ink-muted); margin-top:2px;">
-          Ask about tracts, budgets, closures, or interventions
-        </div>
-      </div>
+    <!-- Details Grid: Inspector + Ranked Priority Table -->
+    <div style="display: grid; grid-template-columns: 1fr; gap: 14px;">
 
-      <div class="chat-prompts">
-        <button class="prompt-chip" data-q="Which rural Delta tracts within 25 km of closed hospitals have the biggest checkup gap, and why?">25 km closure triage</button>
-        <button class="prompt-chip" data-q="Allocate $1.8M across Bolivar and Leflore counties and summarize who gets what.">Allocate Bolivar &amp; Leflore</button>
-        <button class="prompt-chip" data-q="Draft a concise grant board summary for our $1.8M Mississippi Delta allocation.">Draft grant summary</button>
-      </div>
-
-      <div class="chat-messages" id="chat-messages">
-        <div class="msg agent">
-          <strong>Mississippi Delta Grant Assistant</strong><br/>
-          Ask me to inspect tracts near the <strong>18 closed facilities</strong>, test county budgets, or explain why a tract receives a van, wireline grant, kiosk, or tablet kit.
+      <!-- Tract Inspector -->
+      <div class="card" id="tract-inspector">
+        <div class="card-header">
+          <h2 class="card-title">Tract Barrier Attribution</h2>
+          <span class="iv-badge iv-unfunded" id="insp-badge">Select a Tract</span>
+        </div>
+        <div id="insp-body">
+          <p style="color: var(--ink-muted);">Click any census tract on the map above or in the table below to inspect its routine checkup shortfall, local barriers, and reason for intervention.</p>
         </div>
       </div>
 
-      <form class="chat-input-row" id="chat-form">
-        <input type="text" id="chat-input" placeholder="Ask a planning question..." autocomplete="off" />
-        <button type="submit" class="btn btn-primary" id="chat-send">Ask</button>
-      </form>
-    </aside>
-  </main>
+      <!-- Ranked Allocation Table -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="alloc-table-title">Ranked Intervention Allocation Plan</h2>
+          <span style="font-size: 11.5px; color: var(--ink-muted);">Click any row to inspect details</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Tract GEOID</th>
+                <th>County</th>
+                <th>Pred. Gap</th>
+                <th>Top Driver</th>
+                <th>Unserved BSL</th>
+                <th>No Device</th>
+                <th>Safety-Net / Closure</th>
+                <th>Matched Intervention &amp; Rationale</th>
+                <th>Cost</th>
+              </tr>
+            </thead>
+            <tbody id="alloc-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- County Breakdown Table -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">County-by-County Allocation Across the 5 Rural Delta Counties</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>County</th>
+                <th>Funded Tracts</th>
+                <th>Mobile Vans</th>
+                <th>Wireline Subsidies</th>
+                <th>Telehealth Kiosks</th>
+                <th>Cellular Tablet Kits</th>
+                <th>Total Grant Spend</th>
+              </tr>
+            </thead>
+            <tbody id="county-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>

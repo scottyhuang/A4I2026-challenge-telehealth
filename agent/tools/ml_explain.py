@@ -80,7 +80,7 @@ def query_ml_explain_predict(
     WHERE f.checkup_gap_pct_pts > 0 OR COALESCE(c.is_closure, FALSE)
     ORDER BY (f.checkup_gap_pct_pts + IF(COALESCE(c.is_closure, FALSE), 1.0, 0.0)) DESC;
     """
-    preds_df = client.query(query).to_dataframe()
+    preds_df = client.query(query).to_dataframe(create_bqstorage_client=False)
 
     # Join county metadata and counts from acs_income_and_device_ownership and fcc_broadband_coverage_by_tract
     meta_query = f"""
@@ -94,7 +94,7 @@ def query_ml_explain_predict(
     LEFT JOIN `{proj}.{ds}.fcc_broadband_coverage_by_tract` b
       ON a.census_tract_geoid = b.census_tract_geoid
     """
-    meta_df = client.query(meta_query).to_dataframe()
+    meta_df = client.query(meta_query).to_dataframe(create_bqstorage_client=False)
     merged = preds_df.merge(meta_df, on="census_tract_geoid", how="left")
 
     if county_filter:
@@ -131,6 +131,6 @@ def check_closure_proximity(
     WHERE c.closure_event_id IN ('CLS-MS-01', 'CLS-MS-02')
       AND ST_DISTANCE(ST_CENTROID(a.tract_geom), c.closure_geom) <= {meters}
     """
-    df = client.query(query).to_dataframe()
+    df = client.query(query).to_dataframe(create_bqstorage_client=False)
     closure_set = set(df["census_tract_geoid"].tolist())
     return {geoid: True for geoid in closure_set}

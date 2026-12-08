@@ -95,7 +95,7 @@ def run_post_output_equity_audit(
         raw_query = query.replace("IN UNNEST(@tract_ids)", f"IN ('{safe_joined}')")
         query_job = client.query(raw_query)
 
-    results = query_job.to_dataframe().to_dict(orient="records")[0]
+    results = query_job.to_dataframe(create_bqstorage_client=False).to_dict(orient="records")[0]
     for k, v in list(results.items()):
         if (pd is not None and pd.isna(v)) or (isinstance(v, float) and (math.isnan(v) or math.isinf(v))):
             results[k] = 0.0
